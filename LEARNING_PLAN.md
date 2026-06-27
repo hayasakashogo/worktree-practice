@@ -9,6 +9,18 @@
 - スタッシュ不要で複数ブランチを並行作業できる
 - CI/CD ビルド中に別ブランチの作業を続けられる
 
+### このプロジェクトのディレクトリ構成
+
+```
+demo/
+├── worktree-practice/   ← リポジトリ本体（init ブランチ）※直接編集しない
+├── worktree-main/       ← main ブランチ用 worktree
+└── worktree-feature/    ← feature ブランチ用 worktree
+```
+
+`worktree-practice/` はリポジトリのハブ（.git を持つ本体）として機能させ、
+実際の作業はすべて worktree（別ディレクトリ）で行う。
+
 ### SourceTree との使い方
 
 > `git worktree` コマンドは SourceTree が GUI でサポートしていないため、
@@ -35,42 +47,57 @@
 
 ## 学習ステップ
 
-### Step 0: 学習計画ファイルを作成（完了）
+### Step 0: リポジトリをworktree優先構成にする
+
+`worktree-practice/` を `init` ブランチに切り替えて、main を worktree として追加する。
+
+```bash
+# ターミナルで実行（worktree-practice/ 内）
+git checkout -b init
+git worktree add ../worktree-main main
+git worktree list
+```
+
+**SourceTree で確認:**
+1. SourceTree でこのリポジトリを開く → 現在のブランチが `init` になっている
+2. 「新規」→「ローカルリポジトリを追加」で `../worktree-main` を追加
+3. `worktree-main` タブが `main` ブランチで開く
 
 ---
 
 ### Step 1: ベースファイルを作る
 
-main ブランチに練習用ファイルを追加してコミット。
+`worktree-main/` に移動して練習用ファイルを追加してコミット。
 worktree で変更する「対象」を用意する下準備。
 
 ```bash
+# worktree-main/ ディレクトリで作業
+cd ../worktree-main
+# index.html を作成・編集後
 git add .
 git commit -m "練習用HTMLファイルを追加"
 ```
 
 **SourceTree で確認:**
-- コミット後、コミットグラフに新しいコミットが積まれることを確認
+- `worktree-main` タブのコミットグラフに新しいコミットが積まれることを確認
 
 ---
 
-### Step 2: worktree を作成する
+### Step 2: feature worktree を作成する
 
 ```bash
-# ターミナルで実行
+# ターミナルで実行（どのディレクトリからでも可）
 git worktree add ../worktree-feature feature/ヘッダー追加
 git worktree list
 ```
 
-**ポイント:**
-- `../worktree-feature` が main リポジトリの隣に作られる
-- `worktree-feature/.git` はファイル（シンボリックリンク）で、中身は `gitdir: ...` の1行
-- `git branch` で `feature/ヘッダー追加` が見える
-
 **SourceTree で確認:**
 1. 「新規」→「ローカルリポジトリを追加」で `../worktree-feature` を追加
-2. SourceTree 上に 2 つのリポジトリタブが並ぶことを確認
-3. `worktree-practice` タブの左サイドバー「ブランチ」に `feature/ヘッダー追加` が追加されている
+2. SourceTree 上に 3 つのリポジトリタブが並ぶ
+   - `worktree-practice`（init ブランチ、ハブ）
+   - `worktree-main`（main ブランチ）
+   - `worktree-feature`（feature/ヘッダー追加 ブランチ）
+3. `worktree-practice` タブの左サイドバー「ブランチ」に全ブランチが表示される
 
 ---
 
@@ -79,12 +106,12 @@ git worktree list
 **シナリオ:** main でバグ修正しながら、feature で新機能開発
 
 ```
-worktree-practice/  ← main ブランチ
-worktree-feature/   ← feature/ヘッダー追加 ブランチ
+worktree-main/      ← main ブランチ（バグ修正）
+worktree-feature/   ← feature/ヘッダー追加 ブランチ（新機能）
 ```
 
-- main 側: `index.html` を修正 → コミット `"バグ修正: テキストを修正"`
-- feature 側: `<header>` タグを追加 → コミット `"機能追加: ヘッダーを追加"`
+- `worktree-main/` で `index.html` を修正 → コミット `"バグ修正: テキストを修正"`
+- `worktree-feature/` で `<header>` タグを追加 → コミット `"機能追加: ヘッダーを追加"`
 
 **SourceTree で確認:**
 - 2 つのタブを切り替えると、コミットグラフが分岐しているのがわかる
@@ -95,7 +122,6 @@ worktree-feature/   ← feature/ヘッダー追加 ブランチ
 ### Step 4: worktree を削除する
 
 ```bash
-# ターミナルで実行
 git worktree remove ../worktree-feature
 git worktree list
 ```
