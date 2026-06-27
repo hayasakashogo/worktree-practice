@@ -9,6 +9,12 @@
 - スタッシュ不要で複数ブランチを並行作業できる
 - CI/CD ビルド中に別ブランチの作業を続けられる
 
+### SourceTree との使い方
+
+> `git worktree` コマンドは SourceTree が GUI でサポートしていないため、
+> **worktree の作成・削除はターミナルで行う**。
+> 作成後のディレクトリは SourceTree の「ローカルリポジトリを追加」で開ける。
+
 ### 主なユースケース
 
 | ユースケース | 説明 |
@@ -16,128 +22,106 @@
 | 並行機能開発 | feature ブランチと main を同時に開いて作業 |
 | 緊急バグ修正 | 作業中の変更を保持したまま hotfix ブランチを開く |
 | PR レビュー | 自分のブランチを離れず、レビュー対象ブランチをチェックアウト |
-| ビルド確認 | ビルド中のブランチとは別のブランチで開発を続ける |
+
+---
+
+## コミットメッセージルール
+
+- **日本語で書く**
+- 英語プレフィックス（feat:, fix:, docs:）は使わない
+- 例: `"練習用HTMLファイルを追加"` / `"バグ修正: テキストを修正"`
 
 ---
 
 ## 学習ステップ
 
-### Step 0: この学習計画ファイルを作成してコミット（完了）
-
-```bash
-git add LEARNING_PLAN.md
-git commit -m "docs: add git worktree learning plan"
-```
+### Step 0: 学習計画ファイルを作成（完了）
 
 ---
 
 ### Step 1: ベースファイルを作る
 
-main ブランチに練習用ファイルを追加してコミットする。
+main ブランチに練習用ファイルを追加してコミット。
 worktree で変更する「対象」を用意する下準備。
 
 ```bash
-# ファイルを作成・編集後
 git add .
-git commit -m "feat: add base files for worktree practice"
+git commit -m "練習用HTMLファイルを追加"
 ```
 
-**確認:**
-```bash
-git log --oneline
-```
+**SourceTree で確認:**
+- コミット後、コミットグラフに新しいコミットが積まれることを確認
 
 ---
 
 ### Step 2: worktree を作成する
 
-新しいブランチと worktree を同時に作成する。
-
 ```bash
-# 新しいブランチ + worktree を同時に作成
-git worktree add ../worktree-feature feature/add-header
-
-# 一覧を確認
+# ターミナルで実行
+git worktree add ../worktree-feature feature/ヘッダー追加
 git worktree list
 ```
 
-**確認ポイント:**
-- `../worktree-feature` ディレクトリが作られている
-- `worktree-feature/` 内に `.git` ファイル（シンボリックリンク）がある
-- `git branch` で `feature/add-header` が見える
+**ポイント:**
+- `../worktree-feature` が main リポジトリの隣に作られる
+- `worktree-feature/.git` はファイル（シンボリックリンク）で、中身は `gitdir: ...` の1行
+- `git branch` で `feature/ヘッダー追加` が見える
 
-```bash
-ls ../worktree-feature
-cat ../worktree-feature/.git   # "gitdir: .../worktree-practice/.git/worktrees/..." と表示される
-git branch
-```
+**SourceTree で確認:**
+1. 「新規」→「ローカルリポジトリを追加」で `../worktree-feature` を追加
+2. SourceTree 上に 2 つのリポジトリタブが並ぶことを確認
+3. `worktree-practice` タブの左サイドバー「ブランチ」に `feature/ヘッダー追加` が追加されている
 
 ---
 
 ### Step 3: 2つのブランチで同時に作業する
 
-**シナリオ:** main でバグ修正しながら、feature ブランチで新機能開発
+**シナリオ:** main でバグ修正しながら、feature で新機能開発
 
 ```
-worktree-practice/      ← main ブランチ（バグ修正担当）
-worktree-feature/       ← feature/add-header ブランチ（新機能担当）
+worktree-practice/  ← main ブランチ
+worktree-feature/   ← feature/ヘッダー追加 ブランチ
 ```
 
-```bash
-# main ブランチで作業（worktree-practice/ ディレクトリ）
-echo "bugfix content" >> README.md
-git add README.md
-git commit -m "fix: fix a bug on main"
+- main 側: `index.html` を修正 → コミット `"バグ修正: テキストを修正"`
+- feature 側: `<header>` タグを追加 → コミット `"機能追加: ヘッダーを追加"`
 
-# feature ブランチで作業（worktree-feature/ ディレクトリに移動して）
-cd ../worktree-feature
-echo "<header>Hello</header>" >> index.html
-git add index.html
-git commit -m "feat: add header to index.html"
-```
-
-**確認:** それぞれのディレクトリで `git log --oneline` を実行すると、異なるコミット履歴が見える。
+**SourceTree で確認:**
+- 2 つのタブを切り替えると、コミットグラフが分岐しているのがわかる
+- ブランチ切り替え不要で両方の変更が保持されている
 
 ---
 
 ### Step 4: worktree を削除する
 
 ```bash
-# 方法1: remove コマンド（推奨）
+# ターミナルで実行
 git worktree remove ../worktree-feature
-
-# 方法2: ディレクトリ削除後に prune
-# rm -rf ../worktree-feature
-# git worktree prune
-
-# 削除後の確認
 git worktree list
 ```
 
-**注意:** `git worktree remove` はディレクトリが clean でないと失敗する。
-強制削除する場合は `--force` オプションを使う。
+**注意:** 未コミットの変更があると失敗する（`--force` で強制削除）
 
-```bash
-git worktree remove --force ../worktree-feature
-```
+**SourceTree で確認:**
+- `worktree-feature` タブを閉じる（「ブックマークを削除」）
+- `feature/ヘッダー追加` ブランチは**リポジトリに残る**（worktree とブランチは別物）
 
 ---
 
 ### Step 5: 既存ブランチを worktree に追加する（応用）
 
-```bash
-# 既存ブランチを worktree として checkout
-git worktree add ../worktree-review feature/add-header
+PR レビュー時に「今のブランチを離れずにレビュー対象を確認したい」場面。
 
-# 確認したら削除
+```bash
+git worktree add ../worktree-review feature/ヘッダー追加
+
+# 確認後、片付け
 git worktree remove ../worktree-review
 ```
 
-**ユースケース:** PR レビュー時に「今のブランチを離れずにレビュー対象を確認したい」場面。
-
 ---
 
-## まとめ: よく使うコマンド
+## よく使うコマンド
 
 ```bash
 git worktree add <path> <branch>   # worktree を新規作成
